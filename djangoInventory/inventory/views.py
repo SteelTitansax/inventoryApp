@@ -67,24 +67,57 @@ def signin(request):
 
 @login_required
 def items(request):
-    query = request.GET.get('q', '')  # Captura el término de búsqueda desde la URL
+    query = request.GET.get('q', '')
+    category_selected = request.GET.get('category', '') 
+    person_selected = request.GET.get('person','')
+    
     filters = Q()
-    
+
+    # 🔍 Filtro de búsqueda
     if query:
-        # Filtra por los campos del modelo
-        filters = Q(name__icontains=query) | \
-                  Q(person__username__icontains=query) | \
-                  Q(location__location__icontains=query) | \
-                  Q(comments__icontains=query) | \
-                  Q(date__icontains=query)
-    
-    # Consulta con los filtros aplicados
+        filters &= (
+            Q(name__icontains=query) |
+            Q(category__icontains=query) |
+            Q(person__username__icontains=query) |
+            Q(location__location__icontains=query) |
+            Q(comments__icontains=query) |
+            Q(date__icontains=query)
+        )
+
+    # 🧩 Filtro por categoría del dropdown
+    if category_selected:
+        filters &= Q(category=category_selected)
+    # Filtro por persona del dropdown
+    if person_selected: 
+        filters &= Q(person=person_selected)
+    # 📦 Consulta principal
     items = Item.objects.filter(filters)
+
+    # 🏷️ Obtener categorías únicas (forma eficiente)
+    categories = (
+        Item.objects
+        .values_list('category', flat=True)
+        .distinct()
+    )
+    
+    # Obtener personas únicas de forma eficiente 
+    people = (
+            User.objects
+            .filter(item__isnull=False)
+            .values('id','username')
+            .distinct()
+    )
+    
 
     return render(request, 'items.html', {
         'items': items,
-        'query': query
+        'query': query,
+        'categories': categories,
+        'people': people,
+        'category_selected': category_selected
     })
+
+
 
 @login_required
 def create_item(request):
@@ -119,6 +152,7 @@ def item_detail(request,item_id):
         users = User.objects.all()
         item = get_object_or_404(Item, pk=item_id)
         form = ItemForm(instance=item)
+        print(item.category)
         return render(request,'item_detail.html',{
             'item':item, 
             'form':form,
