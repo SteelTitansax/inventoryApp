@@ -9,15 +9,38 @@
     
     <!-- Botones para crear item y usuario -->
     <div class="row mb-3">
-        <div class="col-3">
+        <div class="col-5">
             <form method="get" action="{% url 'items' %}" class="form-inline">
-                <input type="text" name="q" class="form-control w-75 d-inline" placeholder="Search items..." value="{{ query }}">
+                <div class="row">
+                    <div class="col-4">
+                        <input type="text" name="q" class="form-control w-75 d-inline" placeholder="Search items..." value="{{ query }}">
+                    </div>
+                    
+                    <div class="col-4">
+                        <select name="category" class="btn btn-white border dropdown-toggle w-75" id="category" styles="max">
+                            {% for category in categories %}
+                                <option value="{{category}}">
+                                
+                                    {{category}}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                     <div class="col-4">
+                        <select name="person" class="btn btn-white border dropdown-toggle w-75" id="person" styles="max">
+				
+                            {% for person in people %}
+                                <option value="{{person.id}}"> 
+                                    {{person.username}}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
             </form>
         </div>
-        <div class="col-1">
-            <button type="submit" class="btn btn-primary d-inline">Search</button>
-        </div>
-        <div class="col-5"></div>
+        <div class="col-4"></div>
         <div class="col-3">
             <div class="container">
                 <div class="row">
@@ -35,17 +58,21 @@
     <!-- Tabla -->
     <div class="row border">
         <!-- Encabezados -->
-        <div class="col-1 border"><strong><h5 class="text-center">Name</h5></strong></div>
+        <div class="col-2 border"><strong><p class="text-center">Name</p></strong></div>
+        <div class="col-2 border"><strong><p class="text-center">Category</p></strong></div>
         <div class="col-1 border"><strong><p class="text-center">Person</p></strong></div>
         <div class="col-2 border"><strong><p class="text-center">Location</p></strong></div>
-        <div class="col-5 border"><strong><p class="text-center">Comments</p></strong></div>
+        <div class="col-2 border"><strong><p class="text-center">Comments</p></strong></div>
         <div class="col-2 border"><strong><p class="text-center">Date</p></strong></div>
         <div class="col-1 border"><strong><p class="text-center">Details</p></strong></div>
 
         <!-- Filas de datos -->
         {% for item in items %}
-        <div class="col-1 border">
+        <div class="col-2 border">
             <p class="text-center ml-2">{{ item.name }}</p>
+        </div>
+        <div class="col-2 border">
+            <p class="text-center ml-2">{{ item.category }}</p>
         </div>
         <div class="col-1 border">
             <p class="text-center">{{ item.person.username }}</p>
@@ -53,7 +80,7 @@
         <div class="col-2 border">
             <p class="text-center">{{ item.location.location }}</p>
         </div>
-        <div class="col-5 border">
+        <div class="col-2 border">
             <p class="text-center">{{ item.comments }}</p>
         </div>
         <div class="col-2 border">
